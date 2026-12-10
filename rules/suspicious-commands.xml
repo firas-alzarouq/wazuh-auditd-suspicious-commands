@@ -1,0 +1,39 @@
+<!--
+  Wazuh rules: alert on auditd commands based on a CDB list with severity colors.
+  Parent rule 80792 = auditd command execution (default Wazuh ruleset).
+  List file: etc/lists/suspicious-programs  (format: command:color)
+-->
+<group name="audit,">
+
+  <!-- Silence: commands NOT in the list (no alert, reduces noise) -->
+  <rule id="100220" level="0">
+    <if_sid>80792</if_sid>
+    <list field="audit.command" lookup="not_match_key">etc/lists/suspicious-programs</list>
+    <description>Audit: Silence commands not in suspicious list</description>
+  </rule>
+
+  <!-- Red: highest severity -->
+  <rule id="100210" level="12">
+    <if_sid>80792</if_sid>
+    <list field="audit.command" lookup="match_key_value" check_value="red">etc/lists/suspicious-programs</list>
+    <description>Audit: Highly suspicious command executed (red): $(audit.command)</description>
+    <group>audit_command,</group>
+  </rule>
+
+  <!-- Orange: medium-high severity -->
+  <rule id="100212" level="10">
+    <if_sid>80792</if_sid>
+    <list field="audit.command" lookup="match_key_value" check_value="orange">etc/lists/suspicious-programs</list>
+    <description>Audit: Suspicious command executed (orange): $(audit.command)</description>
+    <group>audit_command,</group>
+  </rule>
+
+  <!-- Yellow: lower severity -->
+  <rule id="100211" level="7">
+    <if_sid>80792</if_sid>
+    <list field="audit.command" lookup="match_key_value" check_value="yellow">etc/lists/suspicious-programs</list>
+    <description>Audit: Potentially suspicious command executed (yellow): $(audit.command)</description>
+    <group>audit_command,</group>
+  </rule>
+
+</group>
